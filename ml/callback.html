@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Margem Real: conectando ao Mercado Livre</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #0C2B45; background: #F6F8FA; margin: 0; padding: 48px 24px; }
+  main { max-width: 480px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px rgba(12, 43, 69, .12); }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  p { line-height: 1.5; margin: 0 0 12px; }
+  a { color: #0C2B45; font-weight: 600; }
+  .muted { color: #5B6B7A; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voltando ao Margem Real…</h1>
+  <p>Se a tela não mudar em alguns segundos, <a id="go" href="http://localhost:5174/">clique aqui</a>.</p>
+  <p class="muted">O Margem Real precisa estar aberto neste computador. Esta página só repassa a resposta do Mercado Livre para ele: não guarda nem envia nada para outro lugar.</p>
+</main>
+<script>
+  // Repasse do login do Mercado Livre (OAuth) para o Margem Real local.
+  // Só leva code, state e erro, e só para http://localhost:5174. O code sozinho não dá acesso:
+  // a troca por token exige o Client Secret e o PKCE, que ficam no computador do lojista.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var out = new URLSearchParams();
+    ['code', 'state', 'error', 'error_description'].forEach(function (k) {
+      var v = q.get(k);
+      if (v !== null) out.set(k, v.slice(0, 512));
+    });
+    var target = 'http://localhost:5174/ml/callback?' + out.toString();
+    history.replaceState(null, '', location.pathname); // tira o code da barra e do histórico
+    document.getElementById('go').href = target;
+    if (out.has('code') || out.has('error')) location.replace(target);
+  })();
+</script>
+</body>
+</html>
